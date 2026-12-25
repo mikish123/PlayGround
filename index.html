@@ -26,7 +26,7 @@
 </div><div class="toast" id="toast"></div><div class="modal-back" id="modalBack"><div class="modal"><h3 id="modalTitle">Settings</h3><p id="modalBody"></p><div class="modal-actions" id="modalActions"></div></div></div>
 <script>
 const $=s=>document.querySelector(s);
-const fmt=n=>{if(!Number.isFinite(n))return '∞';if(n<1000)return Math.floor(n).toLocaleString();const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:1)+u[i]};
+const fmt=n=>{if(!Number.isFinite(n)||n>=1e308)return '∞';if(n<1000)return Math.floor(n).toLocaleString();const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:1)+(u[i]||'e'+(Math.floor(Math.log10(n))+i*3))};
 const upgrades=[
  {name:'Reinforced Button',desc:'A sturdier switch. More cash per press.',base:15,scale:1.65,effect:1,kind:'click'},
  {name:'Auto-Clicker',desc:'A tiny robot that never gets tired.',base:65,scale:1.72,effect:0.5,kind:'auto'},
@@ -43,13 +43,13 @@ const gemUpgrades=[
  {name:'Reset Resonance',desc:'Each reset rewards more of its layer currency.',base:12,effect:'+25% reset rewards'}
 ];
 const layers=[
- {name:'Rebirth',icon:'♻',currency:'Rebirth Tokens',short:'rebirth',req:1000,base:1.12,color:'#ffd36a',desc:'Reset cash and upgrades for permanent click power.',effect:s=>`+${Math.floor(s.rebirth*25)}% cash`},
- {name:'Prestige',icon:'✦',currency:'Prestige Stars',short:'prestige',req:10,base:1.17,color:'#bf9aff',desc:'Reset cash + rebirths for a huge empire multiplier.',effect:s=>`×${(1+s.prestige*.5).toFixed(2)} all earnings`},
- {name:'Ascension',icon:'⬆',currency:'Ascension Shards',short:'ascension',req:5,base:1.2,color:'#70ddff',desc:'Reset prestige and reshape your button with shards.',effect:s=>`+${s.ascension*12}% all earnings`},
- {name:'Singularity',icon:'◉',currency:'Singularity Cores',short:'singularity',req:3,base:1.23,color:'#ff87bd',desc:'Collapse your progress into a permanent core.',effect:s=>`×${(1+s.singularity*1.5).toFixed(2)} all earnings`},
- {name:'Galaxy',icon:'✧',currency:'Galaxy Seeds',short:'galaxy',req:3,base:1.26,color:'#83a8ff',desc:'Plant a new galaxy; each seed supercharges your empire.',effect:s=>`×${(1+s.galaxy*3).toFixed(2)} all earnings`},
- {name:'Multiverse',icon:'⌘',currency:'Universe Fragments',short:'multiverse',req:2,base:1.3,color:'#77f0bf',desc:'Trade a galaxy to claim fragments from every timeline.',effect:s=>`×${(1+s.multiverse*8).toFixed(2)} all earnings`},
- {name:'Omniverse',icon:'∞',currency:'Omni Essence',short:'omniverse',req:2,base:1.35,color:'#ffd36a',desc:'The final frontier. Reset all reality for boundless power.',effect:s=>`×${(1+s.omniverse*25).toFixed(2)} all earnings`}
+ {name:'Rebirth',icon:'♻',currency:'Rebirth Tokens',short:'rebirth',req:1000,base:1.12,color:'#ffd36a',desc:'Reset cash and upgrades for permanent click power.',effect:s=>`×${fmt(Math.pow(1.25,s.rebirth))} all earnings`},
+ {name:'Prestige',icon:'✦',currency:'Prestige Stars',short:'prestige',req:10,base:1.17,color:'#bf9aff',desc:'Reset cash + rebirths for a huge empire multiplier.',effect:s=>`×${fmt(Math.pow(1.5,s.prestige))} all earnings`},
+ {name:'Ascension',icon:'⬆',currency:'Ascension Shards',short:'ascension',req:5,base:1.2,color:'#70ddff',desc:'Reset prestige and reshape your button with shards.',effect:s=>`×${fmt(Math.pow(1.12,s.ascension))} all earnings`},
+ {name:'Singularity',icon:'◉',currency:'Singularity Cores',short:'singularity',req:3,base:1.23,color:'#ff87bd',desc:'Collapse your progress into a permanent core.',effect:s=>`×${fmt(Math.pow(2.5,s.singularity))} all earnings`},
+ {name:'Galaxy',icon:'✧',currency:'Galaxy Seeds',short:'galaxy',req:3,base:1.26,color:'#83a8ff',desc:'Plant a new galaxy; each seed supercharges your empire.',effect:s=>`×${fmt(Math.pow(4,s.galaxy))} all earnings`},
+ {name:'Multiverse',icon:'⌘',currency:'Universe Fragments',short:'multiverse',req:2,base:1.3,color:'#77f0bf',desc:'Trade a galaxy to claim fragments from every timeline.',effect:s=>`×${fmt(Math.pow(9,s.multiverse))} all earnings`},
+ {name:'Omniverse',icon:'∞',currency:'Omni Essence',short:'omniverse',req:2,base:1.35,color:'#ffd36a',desc:'The final frontier. Reset all reality for boundless power.',effect:s=>`×${fmt(Math.pow(30,s.omniverse))} all earnings`}
 ];
 const sidePrestiges=[
  {name:'Rebirth Forge',icon:'♻',short:'rebirthForge',base:'rebirth',baseName:'Rebirth Tokens',unlock:2,req:10,power:2.5,color:'#ffd36a',desc:'Forges a stronger Rebirth loop.'},
@@ -70,11 +70,12 @@ function openModal(title,body,actions){$('#modalTitle').textContent=title;$('#mo
 function closeModal(){ $('#modalBack').classList.remove('open') }
 function openSettings(){openModal('Settings','<div class="settings-list"><button class="setting-row" id="settingsSound"><span><b>Sound</b><small>Button press effects</small></span><strong id="settingsSoundValue"></strong></button><button class="setting-row" id="settingsSave"><span><b>Save progress</b><small>Stored locally in this browser</small></span><strong>Save</strong></button><button class="setting-row danger-row" id="settingsReset"><span><b>Reset all progress</b><small>Erase this save permanently</small></span><strong>Reset</strong></button></div>','<button class="modal-btn secondary" data-modal-close>Close</button>');$('#settingsSoundValue').textContent=state.sound?'On':'Off';$('#settingsSound').onclick=()=>{state.sound=!state.sound;$('#settingsSoundValue').textContent=state.sound?'On':'Off';render()};$('#settingsSave').onclick=()=>save(false);$('#settingsReset').onclick=confirmReset}
 function confirmReset(){openModal('Reset all progress','This permanently removes your cash, gems, upgrades, and every reset currency. This cannot be undone.','<button class="modal-btn danger" id="confirmResetBtn">Reset everything</button><button class="modal-btn secondary" data-modal-cancel>Cancel</button>');$('#confirmResetBtn').onclick=()=>{localStorage.removeItem('buttonverse-save');state=Object.assign(fresh(),{gemUpgrades:Array(gemUpgrades.length).fill(0)});closeModal();save(true);render();toast('Progress reset')}}
-function mult(){const side=(1+state.rebirthForge*.5)*(1+state.prestigeObservatory*.5)*(1+state.ascensionConduit*.5)*(1+state.singularityCore*.5)*(1+state.galaxyNexus*.5)*(1+state.multiverseGate*.5);return (1+state.rebirth*.25)*(1+state.prestige*.5)*(1+state.ascension*.12)*(1+state.singularity*1.5)*(1+state.galaxy*3)*(1+state.multiverse*8)*(1+state.omniverse*25)*(1+state.energy*.1)*side}
+function safePow(base,level){if(!Number.isFinite(level)||level<0)return 1;if(level>1023||base>1&&level*Math.log(base)>700)return Infinity;return Math.pow(base,level)}
+function mult(){const side=safePow(2.5,state.rebirthForge)*safePow(2.5,state.prestigeObservatory)*safePow(2.5,state.ascensionConduit)*safePow(2.5,state.singularityCore)*safePow(2.5,state.galaxyNexus)*safePow(2.5,state.multiverseGate);const main=safePow(1.25,state.rebirth)*safePow(1.5,state.prestige)*safePow(1.12,state.ascension)*safePow(2.5,state.singularity)*safePow(4,state.galaxy)*safePow(9,state.multiverse)*safePow(30,state.omniverse);return main*(1+state.energy*.1)*side}
 function clickPower(){return (1+state.upgrades.reduce((a,l,i)=>a+(upgrades[i].kind==='click'?l*upgrades[i].effect:0),0))*mult()*Math.pow(1.5,state.gemUpgrades[0]||0)}
 function autoPower(){return state.upgrades.reduce((a,l,i)=>a+(upgrades[i].kind==='auto'?l*upgrades[i].effect:0),0)*mult()*Math.pow(1.5,state.gemUpgrades[1]||0)}
-function sideBoost(i){let boost=1;const sp=sidePrestiges[i];if(sp&&state[sp.short]>0)boost*=Math.pow(sp.power,state[sp.short]);return boost}
-function layerGain(i){const x=layers[i];let amount=state.cash/x.req;if(i>0)amount=state[layers[i-1].short]/x.req;let gain=Math.floor(Math.pow(amount,1/x.base)*(1+.25*(state.gemUpgrades[2]||0)));const sideIndex=i-1;if(sideIndex>=0&&sideIndex<sidePrestiges.length)gain*=sideBoost(sideIndex);return Math.max(0,Math.floor(gain))}
+function sideBoost(i){let boost=1;const sp=sidePrestiges[i];if(sp&&state[sp.short]>0)boost=safePow(sp.power,state[sp.short]);return boost}
+function layerGain(i){const x=layers[i];let amount=state.cash/x.req;if(i>0)amount=state[layers[i-1].short]/x.req;if(!Number.isFinite(amount)||amount<=0)return 0;let gain=Math.floor(Math.pow(amount,1/x.base)*(1+.25*(state.gemUpgrades[2]||0)));if(!Number.isFinite(gain)||gain<0)return 0;const sideIndex=i-1;if(sideIndex>=0&&sideIndex<sidePrestiges.length)gain*=sideBoost(sideIndex);if(!Number.isFinite(gain)||gain>=Number.MAX_SAFE_INTEGER)return Number.MAX_SAFE_INTEGER;return Math.max(0,Math.floor(gain))}
 function unlocked(i){return i===0||state[layers[i-1].short]>=layers[i].req}
 function sideUnlocked(i){const sp=sidePrestiges[i];return state[layers[sp.unlock-1]?.short||'omniverse']>=layers[sp.unlock-1]?.req||0}
 function sideGain(i){const sp=sidePrestiges[i];const held=state[sp.base]||0;if(held<sp.req)return 0;return Math.max(1,Math.floor(Math.pow(held/sp.req,.72)*(1+sp.req/10)))}
