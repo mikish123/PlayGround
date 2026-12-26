@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131e">
+  <meta name="description" content="A cozy cosmic incremental game. Gather stardust, grow a living universe, and begin again brighter.">
+  <title>Little Star — a universe in your hands</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky-noise" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Little Star home"><span class="brand-mark">✳</span><span>LITTLE<span class="brand-light">STAR</span></span></a>
+      <div class="top-meta"><span class="save-status"><i></i> <span id="save-label">ALL CAUGHT UP</span></span><button class="icon-btn" id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">♫</button><button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings">⚙</button></div>
+    </header>
+
+    <main>
+      <section class="hero-grid">
+        <div class="universe-card panel">
+          <div class="universe-top"><span class="eyebrow"><span class="live-dot"></span> YOUR LITTLE UNIVERSE</span><span class="era-pill" id="era-label">ERA 01 · THE FIRST LIGHT</span></div>
+          <div class="star-stage" id="star-stage">
+            <div class="orbit orbit-one"><span class="orbit-satellite">✦</span></div>
+            <div class="orbit orbit-two"><span class="orbit-satellite satellite-two">✧</span></div>
+            <div class="star-halo"></div>
+            <button class="main-star" id="star-button" aria-label="Gather stardust"><span>✦</span></button>
+            <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+          </div>
+          <div class="resource-readout"><div class="resource-number" id="dust-count">0</div><div class="resource-name">STARDUST <span>✦</span></div><div class="rate-line"><span class="rate-pip"></span><span id="rate-count">0</span> / SEC <span class="rate-divider">·</span><span id="click-count">+1</span> / TAP</div></div>
+          <div class="progress-wrap"><div class="progress-caption"><span id="next-goal-label">NEXT: FIRST CONSTELLATION</span><span id="next-goal-value">0 / 100</span></div><div class="progress-track"><div class="progress-fill" id="goal-progress"></div></div></div>
+          <div class="star-hint" id="star-hint">Tap your star to wake the universe <span>↗</span></div>
+        </div>
+        <aside class="side-column">
+          <div class="welcome-card panel"><div class="welcome-icon">☼</div><div class="eyebrow">A QUIETER KIND OF IDLE</div><h1>Make a little<br><em>more universe.</em></h1><p>Your star keeps growing while you're away. No rush. The cosmos is patient.</p><div class="welcome-foot"><span>✧ &nbsp; MADE OF SMALL WONDERS</span><span>∞</span></div></div>
+          <div class="mission-card panel"><div class="section-overline"><span>ON THE HORIZON</span><span class="mission-mark">✦</span></div><div class="mission-title" id="mission-title">A first spark</div><div class="mission-copy" id="mission-copy">Gather 100 stardust to seed your first constellation.</div><div class="mission-bottom"><span id="mission-progress">0 / 100</span><span class="mission-reward">+ 25 <small>✦</small></span></div><div class="mission-track"><div id="mission-fill"></div></div></div>
+        </aside>
+      </section>
+
+      <nav class="tabbar" aria-label="Game sections"><button class="tab active" data-tab="grow"><span>◈</span> GROW <i id="grow-dot" class="tab-dot hidden"></i></button><button class="tab" data-tab="research"><span>⌘</span> RESEARCH <i id="research-dot" class="tab-dot hidden"></i></button><button class="tab" data-tab="legacy"><span>✷</span> LEGACY <i id="legacy-dot" class="tab-dot hidden"></i></button><div class="tab-spacer"></div><span class="lifetime-label">LIFETIME <b id="lifetime-count">0</b></span></nav>
+
+      <section class="tab-panel active" id="panel-grow">
+        <div class="section-heading"><div><div class="eyebrow">BUILD YOUR SKY</div><h2>Stardust makers <span class="heading-count" id="maker-count">0 / 6</span></h2></div><div class="buy-controls" aria-label="Purchase quantity"><span>BUY</span><button class="buy-mode selected" data-mode="1">1×</button><button class="buy-mode" data-mode="10">10×</button><button class="buy-mode" data-mode="max">MAX</button></div></div>
+        <div class="maker-grid" id="maker-list"></div>
+        <div class="footnote"><span>◌</span> Even the tiniest star changes the shape of the whole sky.</div>
+      </section>
+
+      <section class="tab-panel" id="panel-research">
+        <div class="section-heading"><div><div class="eyebrow">THE ART OF BECOMING</div><h2>Research & rituals</h2></div><div class="insight-chip">✧ <b id="insight-count">0</b> INSIGHT</div></div>
+        <div class="research-layout"><div><div class="subhead">FIELD NOTES <span>Permanent for this era</span></div><div class="research-list" id="research-list"></div></div><div class="constellation-panel panel"><div class="constellation-sky"><div class="constellation-lines">✧ ── ✦<br>╲ &nbsp; ╱ &nbsp; ╲<br>✦ ── ✧</div><div class="constellation-center">✳</div></div><div class="eyebrow">YOUR CONSTELLATION</div><h3 id="constellation-name">The Unnamed</h3><p id="constellation-copy">Every new star begins as a tiny point of light.</p><div class="constellation-stat"><span>STARS CHARTED</span><b id="stars-charted">0</b></div><div class="constellation-stat"><span>THIS ERA</span><b id="era-stats">0 dust</b></div></div></div>
+      </section>
+
+      <section class="tab-panel" id="panel-legacy">
+        <div class="section-heading"><div><div class="eyebrow">A NEW BEGINNING, NEVER A RESET</div><h2>Stellar legacy</h2></div><div class="insight-chip legacy-chip">✷ <b id="spark-count">0</b> STELLAR SPARKS</div></div>
+        <div class="legacy-hero panel"><div class="legacy-orb">✷</div><div><div class="eyebrow">SUPERNOVA · PRESTIGE</div><h3>Let this universe bloom.</h3><p>Begin a brighter era. Your makers and stardust will return to the void, but you'll keep every Stellar Spark, permanent research, and the memory of this sky.</p><div class="legacy-next" id="legacy-next">Create 10,000 lifetime stardust to earn your first Stellar Spark.</div></div><button class="prestige-btn" id="prestige-button" disabled><span>✷</span><b>NOT YET</b><small>Need more stardust</small></button></div>
+        <div class="legacy-lower"><div class="panel legacy-card"><div class="section-overline">THE LONG VIEW</div><div class="legacy-stat-row"><span>Best universe</span><b id="best-run">0</b></div><div class="legacy-stat-row"><span>Era</span><b id="era-number">1</b></div><div class="legacy-stat-row"><span>Total ascensions</span><b id="ascension-count">0</b></div></div><div class="panel legacy-card legacy-tip"><span class="tip-icon">☄</span><div class="section-overline">A FRIENDLY REMINDER</div><p>There is no wrong time to ascend. Waiting earns more sparks; ascending sooner lets your permanent bonuses start working earlier.</p></div></div>
+      </section>
+    </main>
+    <footer><span>✦ &nbsp; THE UNIVERSE IS IN NO HURRY</span><button id="reset-link">RESET SAVE</button><span>VERSION 1.0</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="modal-backdrop"><div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="modal-symbol" id="modal-symbol">✷</div><div class="eyebrow" id="modal-kicker">A MOMENT IN THE COSMOS</div><h2 id="modal-title">Your universe blooms.</h2><p id="modal-body"></p><button class="primary-btn" id="modal-action">Lovely</button></div></div>
+  <script src="game.js"></script>
+</body>
+</html>
